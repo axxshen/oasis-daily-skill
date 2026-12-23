@@ -1,6 +1,6 @@
 # Oasis Daily Agent Skill
 
-A portable Agent Skill and Python standard-library utilities for preparing an authorized feed and building a small SQLite semantic index with API embeddings. The Skill returns its Markdown as the normal final answer; in a Nanobot weixin session, the host routes that answer to the current conversation, and host-managed cron is responsible for scheduling. The optional callback shim is not bound to a Nanobot instance and its real delivery has not been verified. This Skill does not acquire X access or publish to X; an agent must supply the feed through user-authorized means and draft/review the digest.
+A portable Agent Skill and Python standard-library utilities for fetching authorized X posts through the signed-in web session's GraphQL endpoints, preparing the feed, and building a small SQLite semantic index with API embeddings. X fetching reads `AUTH_TOKEN` from the process environment; credentials are not bundled. The normal Skill output is its Markdown final answer; in a Nanobot weixin session, the host routes that answer to the current conversation, and host-managed cron is responsible for scheduling. The optional callback shim is not bound to a Nanobot instance and its real delivery has not been verified. This Skill never publishes to X.
 
 Install or provide the complete `skills/oasis-daily` directory to a compatible agent. Python 3.9 or later is required. The feed-preparation, tone-check, SQLite index, and callback adapter use only the standard library. Embedding requires an explicitly configured OpenAI-compatible endpoint; no provider or model is assumed.
 
@@ -15,6 +15,19 @@ python3 -m unittest discover -s tests -v
 Omit `--now` to use the current UTC time; use `--hours 48` to change the default 24-hour window. Input is read from standard input and normalized JSON is written to standard output; errors go to standard error with a nonzero exit status.
 
 See the [feed contract](skills/oasis-daily/references/feed-contract.md), [architecture](docs/architecture.md), [security and privacy](docs/security-and-privacy.md), and [skill](skills/oasis-daily/SKILL.md). The example is entirely synthetic. MIT licensed.
+
+## X session feed fetching
+
+The included `scripts/x_fetch.py` fetches recent posts for explicitly configured handles through X's current web GraphQL endpoints. It is not the official X API: it uses the signed-in web session cookie `auth_token` (read from `AUTH_TOKEN`) and obtains the `ct0` CSRF cookie from X. Keep `AUTH_TOKEN` in the VPS secret manager or restricted `.env` used to set process environment variables; never put the cookie in the example/private YAML template, command arguments, or repository. `feed.accounts` in the private YAML supplies handles; the host/agent passes those values to the script. `--hours` defaults to 24 and accepts 1–168. The fetcher caps the scope at 200 handles, at 40 recent timeline entries per handle, and at 1,024 total output posts. X's internal GraphQL operation IDs can change, and rate limits/access restrictions can stop a run; failures exit nonzero without emitting a partial JSON feed. Tests use synthetic GraphQL responses only; live X access has not been tested in this repository.
+
+Example, with `AUTH_TOKEN` already supplied securely by the host environment:
+
+```sh
+python3 skills/oasis-daily/scripts/x_fetch.py --handles "handle1,handle2" --hours 24 |
+  python3 skills/oasis-daily/scripts/prepare_feed.py --hours 24
+```
+
+The host should read only the user's explicitly configured handles from the private YAML. Do not refresh the account's follows unless the user specifically requests that separate scope change. Fetching sends authenticated requests to X and is an external read; no content is posted to X.
 
 ## Low-resource API embeddings
 
