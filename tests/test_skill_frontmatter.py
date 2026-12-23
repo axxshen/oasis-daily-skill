@@ -37,3 +37,11 @@ class SkillFrontmatterTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+class SkillSafetyTests(unittest.TestCase):
+    def test_safety_boundaries(self):
+        text = SKILL.read_text(encoding='utf-8').lower()
+        for phrase in ('authorized', 'do not invent access', 'explicit user approval', 'external write', 'review'):
+            self.assertIn(phrase, text)
+        self.assertTrue((SKILL.parent / 'references' / 'feed-contract.md').is_file())
+        self.assertTrue((SKILL.parent / 'scripts' / 'prepare_feed.py').is_file())

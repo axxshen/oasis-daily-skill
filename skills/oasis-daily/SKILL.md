@@ -5,7 +5,7 @@ description: Create a sourced daily text digest from a user's authorized X-follo
 
 # Oasis Daily
 
-Turn an authorized feed into a concise, sourced digest. This is an initial specification, not a complete runtime or a claim of universal platform access.
+Turn an authorized feed into a concise, sourced digest. The bundled utility prepares feed JSON locally; it does not provide X access.
 
 ## Inputs
 
@@ -17,7 +17,7 @@ Turn an authorized feed into a concise, sourced digest. This is an initial speci
 ## Workflow
 
 1. Confirm the available authorized source, scope, and time window. Fetch only through the user's authorized means or use supplied data. Do not invent access or results.
-2. Filter to the agreed window, deduplicate where possible, and retain source links, timestamps, and attribution. Identify missing coverage or inaccessible content.
+2. Map the authorized data to the feed contract and run `python3 <skill-directory>/scripts/prepare_feed.py --hours 24 < feed.json`; set the agreed window and optionally `--now` as needed. See [the feed contract](references/feed-contract.md) for field and boundary details. Retain attribution and identify missing coverage or inaccessible content.
 3. Group relevant items by topic and draft a concise digest. Distinguish source claims from verified facts, preserve uncertainty, and avoid unsupported additions. Use available model or retrieval tools only if appropriate and authorized.
 4. Review the draft for accuracy against the available source material, attribution, duplication, and coverage. Present the text to the user with the window and limitations.
 5. If requested and tools are available, prepare audio or a publication draft. Before publishing or performing any other external write, obtain explicit user approval for the specific action and destination. Only then perform that action.

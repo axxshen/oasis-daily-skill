@@ -1,17 +1,17 @@
 # Oasis Daily Agent Skill
 
-An initial, public-safe specification for an Agent Skill that turns a user's authorized X-following feed into a daily digest. This is a project skeleton, **not a ported or runnable digest pipeline**.
+A portable Agent Skill and Python standard-library utility for preparing an authorized feed for a sourced daily digest. It does not acquire X access, generate a digest, or publish one. An agent must supply the feed through user-authorized means, draft and review the digest, and obtain explicit user approval for each external write and destination.
 
-The skill is in [`skills/oasis-daily/SKILL.md`](skills/oasis-daily/SKILL.md), using the open Agent Skills directory convention. Give that directory to a compatible agent according to its installation instructions. The user must provide or connect authorized X data acquisition and any model or publication tools; this repository supplies none of these integrations or credentials.
+Install or provide the complete `skills/oasis-daily` directory to a compatible agent. Python 3.9 or later is required for the utility. No packages or provider integrations are required.
 
-Authoring guidance: [OpenAI — Build skills](https://developers.openai.com/plugins/build/skills) and [OpenAI API — Skills](https://developers.openai.com/api/docs/guides/tools-skills).
-
-The default deliverable is a text digest. Audio and publication are optional and require suitable user-provided tools. External writes, including publication, require explicit user approval.
-
-See [architecture](docs/architecture.md) and [security and privacy](docs/security-and-privacy.md) for scope and open questions. Run the offline checks with:
+## Quickstart
 
 ```sh
+python3 skills/oasis-daily/scripts/prepare_feed.py --now 2026-01-02T00:00:00Z < examples/feed.json
+python3 skills/oasis-daily/scripts/prepare_feed.py --help
 python3 -m unittest discover -s tests -v
 ```
 
-Licensing is undecided and requires the owner's decision. No license is included.
+Omit `--now` to use the current UTC time; use `--hours 48` to change the default 24-hour window. Input is read from standard input and normalized JSON is written to standard output; errors go to standard error with a nonzero exit status.
+
+See the [feed contract](skills/oasis-daily/references/feed-contract.md), [architecture](docs/architecture.md), [security and privacy](docs/security-and-privacy.md), and [skill](skills/oasis-daily/SKILL.md). The example is entirely synthetic. MIT licensed.

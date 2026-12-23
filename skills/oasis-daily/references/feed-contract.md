@@ -1,0 +1,7 @@
+# Feed contract
+
+Provide UTF-8 JSON: an array of posts or an object with a `posts` array. Each post is an object with nonempty string `id` or `url`, nonempty string `text`, and `created_at`, an ISO-8601 date-time containing `T` and an explicit UTC offset or `Z`. Optional `author`, `handle`, and `url` are nonempty strings when present. Identifiers are strings. Extra fields are ignored and never emitted; do not include credentials or private configuration in the feed.
+
+The result is `{"posts": [...]}`. Each output post contains only the supplied supported fields, with surrounding whitespace trimmed and `created_at` converted to UTC. All rows are validated, even outside the window. The inclusive window is `[now - hours, now]`; future posts are excluded. Results are sorted by timestamp, retaining input order for ties. The earliest row wins when a prior retained row shares an id, a URL, or case-insensitive whitespace-normalized text and author (author takes precedence over handle; missing author and handle count as empty). IDs and URLs compare exactly after trimming. This is deterministic and does not attempt to infer identity across different handles or merge duplicate metadata.
+
+Malformed JSON, malformed rows or timestamps, missing offsets, and invalid window values fail without JSON output. The tool does not check URL reachability, determine feed completeness, or verify post claims. The repository includes a synthetic example in `examples/feed.json`.

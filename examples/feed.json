@@ -1,0 +1,6 @@
+{
+  "posts": [
+    {"id": "example-1", "text": "A synthetic post about gardens.", "created_at": "2026-01-01T12:00:00Z", "author": "Example", "url": "https://example.org/posts/1"},
+    {"id": "example-2", "text": "Another synthetic post.", "created_at": "2026-01-01T18:00:00+00:00", "handle": "example"}
+  ]
+}
